@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Create a day's Livebook from that year's template.
+#
+# Usage: bin/new_day <day> ["Puzzle Title"] [year]
+#   bin/new_day 5 "Cafeteria"          -> lib/advent_of_code/<this year>/day-05.livemd
+#   bin/new_day 5 "Cafeteria" 2025     -> lib/advent_of_code/2025/day-05.livemd
+set -euo pipefail
+
+if [[ $# -lt 1 || ! $1 =~ ^[0-9]+$ ]]; then
+  echo "Usage: $0 <day> [\"Puzzle Title\"] [year]" >&2
+  exit 1
+fi
+
+day=$((10#$1))
+title=${2:-TBD}
+year=${3:-$(date +%Y)}
+dd=$(printf '%02d' "$day")
+
+root=$(cd "$(dirname "$0")/.." && pwd)
+dir="$root/lib/advent_of_code/$year"
+template="$dir/template_day-01.livemd"
+out="$dir/day-$dd.livemd"
+
+[[ -f $template ]] || { echo "No template found at $template" >&2; exit 1; }
+[[ -e $out ]] && { echo "Already exists: $out" >&2; exit 1; }
+
+# Escape characters that are special in a sed replacement.
+title_esc=$(printf '%s' "$title" | sed 's/[&|\\]/\\&/g')
+
+sed \
+  -e "s|^# Day X - |# Day $day - |" \
+  -e "s|--- Day X: TBD ---|--- Day $day: $title_esc ---|" \
+  -e "s|/day/1\([/)]\)|/day/$day\1|g" \
+  -e "s|day-01\.livemd|day-$dd.livemd|g" \
+  -e "s|Day01|Day$dd|g" \
+  "$template" > "$out"
+
+echo "Created ${out#"$root"/}"
