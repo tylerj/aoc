@@ -31,6 +31,12 @@ input = Aoc.input!(2026, 1)
 Aoc.summary(input)
 ```
 
+<!-- livebook:{"output":true} -->
+
+```
+"2015 lines × 3 chars"
+```
+
 ## Solution
 
 Paste the puzzle's example into `example/0` and its answers into the doctests, replacing `:todo`. Livebook runs the doctests every time this cell is evaluated.
@@ -39,28 +45,49 @@ Paste the puzzle's example into `example/0` and its answers into the doctests, r
 defmodule Day01 do
   def example do
     """
-    paste the example from the puzzle here
+    57
+    57
+    55
+    57
+    76
+    78
+    57
+    45
+    43
+    78
+    43
+    76
+    43
+    78
+    57
+    45
+    57
+    76
+    43
+    43
+    76
     """
   end
 
   @doc """
       iex> Day01.part1(Day01.example())
-      :todo
+      186276
   """
-  def part1(input) do
-    input
-    |> parse()
-    |> Enum.to_list()
-  end
+  def part1(input), do: product_of_three(input, :desc)
 
   @doc """
       iex> Day01.part2(Day01.example())
-      :todo
+      193050
   """
-  def part2(input) do
+  def part2(input), do: product_of_three(input, :asc)
+
+  def product_of_three(input, order) do
     input
     |> parse()
-    |> Enum.to_list()
+    |> Enum.frequencies()
+    |> Enum.sort_by(fn {_, v} -> v end, order)
+    |> Enum.take(3)
+    |> Enum.product_by(&elem(&1, 0))
   end
 
   defdelegate parse(input), to: __MODULE__.Input
@@ -76,13 +103,15 @@ defmodule Day01 do
       Stream.map(input, &parse_line/1)
     end
 
-    def parse_line(line) do
-      line
-      # |> String.split(["-", ","])
-      # |> Enum.map(&String.to_integer/1)
-    end
+    def parse_line(line), do: String.to_integer(line)
   end
 end
+```
+
+<!-- livebook:{"output":true} -->
+
+```
+{:module, Day01, <<70, 79, 82, 49, 0, 0, 12, ...>>, ...}
 ```
 
 ### Part 1
@@ -93,12 +122,24 @@ end
 Day01.part1(input)
 ```
 
+<!-- livebook:{"output":true} -->
+
+```
+41573070
+```
+
 ### Part 2
 
 <!-- livebook:{"reevaluate_automatically":true} -->
 
 ```elixir
 Day01.part2(input)
+```
+
+<!-- livebook:{"output":true} -->
+
+```
+171338496
 ```
 
 <!-- livebook:{"branch_parent_index":2} -->
@@ -110,8 +151,28 @@ This section branches from Solution: it runs in its own process, so experiments 
 ```elixir
 Day01.example()
 |> Day01.parse()
-|> Enum.to_list()
 |> dbg()
+```
+
+<!-- livebook:{"output":true} -->
+
+```
+[code/aoc/lib/advent_of_code/2026/day-01.livemd#cell:yarf6i7jw4qmtbsk:3: (file)]
+Day01.example() #=> "57\n57\n55\n57\n76\n78\n57\n45\n43\n78\n43\n76\n43\n78\n57\n45\n57\n76\n43\n43\n76\n"
+|> Day01.parse() #=> #Stream<[
+  enum: #Function<64.48765907/2 in Stream.unfold/2>,
+  funs: [#Function<49.48765907/1 in Stream.map/2>]
+]>
+
+```
+
+<!-- livebook:{"output":true} -->
+
+```
+#Stream<[
+  enum: #Function<64.48765907/2 in Stream.unfold/2>,
+  funs: [#Function<49.48765907/1 in Stream.map/2>]
+]>
 ```
 
 <!-- livebook:{"branch_parent_index":2} -->
@@ -137,4 +198,64 @@ defmodule Benchmarking do
 end
 
 Benchmarking.run(input)
+```
+
+<!-- livebook:{"output":true} -->
+
+```
+Error trying to determine erlang version enoent, falling back to overall OTP version
+Operating System: macOS
+CPU Information: Apple M1
+Number of Available Cores: 8
+Available memory: 8 GB
+Elixir 1.19.3
+Erlang 28
+JIT enabled: true
+
+Benchmark suite executing with the following configuration:
+warmup: 2 s
+time: 5 s
+memory time: 2 s
+reduction time: 2 s
+parallel: 1
+inputs: none specified
+Estimated total run time: 22 s
+Excluding outliers: false
+
+Benchmarking Part 1 ...
+Benchmarking Part 2 ...
+Calculating statistics...
+Formatting results...
+
+Name             ips        average  deviation         median         99th %
+Part 2        2.17 K      461.49 μs   ±129.73%      449.23 μs      582.66 μs
+Part 1        1.97 K      508.81 μs   ±130.00%      458.61 μs     1413.59 μs
+
+Comparison: 
+Part 2        2.17 K
+Part 1        1.97 K - 1.10x slower +47.32 μs
+
+Memory usage statistics:
+
+Name           average  deviation         median         99th %
+Part 2         1.16 MB     ±0.01%        1.16 MB        1.16 MB
+Part 1         1.16 MB     ±0.20%        1.16 MB        1.16 MB
+
+Comparison: 
+Part 2         1.16 MB
+Part 1         1.16 MB - 1.00x memory usage +0.00277 MB
+
+Reduction count statistics:
+
+Name   Reduction count
+Part 2         47.48 K
+Part 1         45.70 K - 0.96x reduction count -1.77700 K
+
+**All measurements for reduction count were the same**
+```
+
+<!-- livebook:{"output":true} -->
+
+```
+:ok
 ```
