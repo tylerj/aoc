@@ -3,70 +3,67 @@
 # Day X - Advent of Code 2026
 
 ```elixir
-Mix.install([:kino, :benchee])
+Mix.install([
+  # Aoc.input!/2, Aoc.summary/1, Aoc.CharGrid. Restart the runtime after editing it.
+  {:aoc_kit, path: Path.expand("../../../aoc_kit", __DIR__)},
+  # Add :kino_vega_lite here when a puzzle is easier to understand plotted.
+  :kino,
+  :benchee
+])
 ```
 
-## Links
-
-* [Advent of Code (AoC)](https://adventofcode.com/2026/day/1)
-* [AoC Puzzle Input](https://adventofcode.com/2026/day/1/input)
-* [tylerj GitHub - Livebook](https://github.com/tylerj/aoc/blob/main/lib/advent_of_code/2026/day-01.livemd)
-
-## Prompt
+## Puzzle
 
 ### --- Day X: TBD ---
 
-Part One prompt
+* [Puzzle](https://adventofcode.com/2026/day/1)
+* [Input](https://adventofcode.com/2026/day/1/input)
+* [This notebook on GitHub](https://github.com/tylerj/aoc/blob/main/lib/advent_of_code/2026/day-01.livemd)
 
-**QUESTION ONE?**
-
-To begin, [get your puzzle input](https://adventofcode.com/2026/day/1/input).
-
-<!-- livebook:{"break_markdown":true} -->
-
-### --- Part Two ---
-
-Part Two prompt
-
-**QUESTION TWO?**
-
-Although it hasn't changed, you can still [get your puzzle input](https://adventofcode.com/2026/day/1/input).
+**Approach:** How you solved it. The puzzle text stays on adventofcode.com.
 
 ## Input
 
-```elixir
-input = Kino.Input.textarea("Please paste your input file:")
-```
-
-<!-- livebook:{"reevaluate_automatically":true} -->
+Downloaded once with your session cookie and cached outside the repo, in `~/.cache/advent_of_code_inputs`. Only the summary below is saved in this notebook.
 
 ```elixir
-input = input |> Kino.Input.read()
-```
-
-<!-- livebook:{"output":true} -->
-
-```
-""
+input = Aoc.input!(2026, 1)
+Aoc.summary(input)
 ```
 
 ## Solution
 
+Paste the puzzle's example into `example/0` and its answers into the doctests, replacing `:todo`. Livebook runs the doctests every time this cell is evaluated.
+
 ```elixir
 defmodule Day01 do
-  defdelegate parse(input), to: __MODULE__.Input
+  def example do
+    """
+    paste the example from the puzzle here
+    """
+  end
 
+  @doc """
+      iex> Day01.part1(Day01.example())
+      :todo
+  """
   def part1(input) do
     input
     |> parse()
-    |> Enum.map(& &1)
+    |> Enum.to_list()
   end
 
+  @doc """
+      iex> Day01.part2(Day01.example())
+      :todo
+  """
   def part2(input) do
     input
     |> parse()
-    |> Enum.map(& &1)
+    |> Enum.to_list()
   end
+
+  defdelegate parse(input), to: __MODULE__.Input
 
   defmodule Input do
     def parse(input) when is_binary(input) do
@@ -88,16 +85,7 @@ defmodule Day01 do
 end
 ```
 
-<!-- livebook:{"output":true} -->
-
-```
-{:module, Day01, <<70, 79, 82, 49, 0, 0, 8, ...>>,
- {:module, Day01.Input, <<70, 79, 82, ...>>, {:parse_line, 1}}}
-```
-
-**QUESTION ONE?**
-
-Your puzzle answer was `answer one`.
+### Part 1
 
 <!-- livebook:{"reevaluate_automatically":true} -->
 
@@ -105,15 +93,7 @@ Your puzzle answer was `answer one`.
 Day01.part1(input)
 ```
 
-<!-- livebook:{"output":true} -->
-
-```
-[""]
-```
-
-**QUESTION TWO?**
-
-Your puzzle answer was `answer two`.
+### Part 2
 
 <!-- livebook:{"reevaluate_automatically":true} -->
 
@@ -121,71 +101,27 @@ Your puzzle answer was `answer two`.
 Day01.part2(input)
 ```
 
-<!-- livebook:{"output":true} -->
+<!-- livebook:{"branch_parent_index":2} -->
 
-```
-[""]
-```
+## Scratch
 
-Both parts of this puzzle are complete! They provide two gold stars: **
-
-At this point, you should [return to your Advent calendar](https://adventofcode.com/2026) and try another puzzle.
-
-If you still want to see it, you can [get your puzzle input](https://adventofcode.com/2026/day/1/input).
-
-## Tests
-
-<!-- livebook:{"reevaluate_automatically":true} -->
+This section branches from Solution: it runs in its own process, so experiments here can't clobber `input`, and a slow attempt doesn't block the main sections. Its outputs are saved too, so explore `Day01.example()` rather than the real input. End a pipeline with `dbg()` to see every step.
 
 ```elixir
-ExUnit.start(auto_run: false)
-
-defmodule Day01Test do
-  use ExUnit.Case, async: false
-
-  setup_all do
-    [
-      input: ""
-    ]
-  end
-
-  describe "part1/1" do
-    test "returns expected value", %{input: input} do
-      assert Day01.part1(input) == [""]
-    end
-  end
-
-  describe "part2/1" do
-    test "returns expected value", %{input: input} do
-      assert Day01.part2(input) == [""]
-    end
-  end
-end
-
-ExUnit.run()
+Day01.example()
+|> Day01.parse()
+|> Enum.to_list()
+|> dbg()
 ```
 
-<!-- livebook:{"output":true} -->
+<!-- livebook:{"branch_parent_index":2} -->
 
-```
-..
-Finished in 0.00 seconds (0.00s async, 0.00s sync)
-2 tests, 0 failures
-
-Randomized with seed 162351
-```
-
-<!-- livebook:{"output":true} -->
-
-```
-%{excluded: 0, failures: 0, skipped: 0, total: 2}
-```
-
-## Benchmarking
+## Benchmark
 
 ```elixir
 defmodule Benchmarking do
   # https://github.com/bencheeorg/benchee
+  # Inside a module so Benchee times compiled code, not evaluated closures.
   def run(input) do
     Benchee.run(
       %{
@@ -196,23 +132,9 @@ defmodule Benchmarking do
       reduction_time: 2
     )
 
-    nil
+    :ok
   end
 end
-```
 
-<!-- livebook:{"output":true} -->
-
-```
-
-```
-
-<!-- livebook:{"output":true} -->
-
-```
-nil
-```
-
-```elixir
 Benchmarking.run(input)
 ```

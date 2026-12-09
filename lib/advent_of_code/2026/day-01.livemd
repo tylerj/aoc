@@ -1,0 +1,140 @@
+<!-- livebook:{"persist_outputs":true} -->
+
+# Day 1 - Advent of Code 2026
+
+```elixir
+Mix.install([
+  # Aoc.input!/2, Aoc.summary/1, Aoc.CharGrid. Restart the runtime after editing it.
+  {:aoc_kit, path: Path.expand("../../../aoc_kit", __DIR__)},
+  # Add :kino_vega_lite here when a puzzle is easier to understand plotted.
+  :kino,
+  :benchee
+])
+```
+
+## Puzzle
+
+### --- Day 1: Dusty Shed ---
+
+* [Puzzle](https://adventofcode.com/2026/day/1)
+* [Input](https://adventofcode.com/2026/day/1/input)
+* [This notebook on GitHub](https://github.com/tylerj/aoc/blob/main/lib/advent_of_code/2026/day-01.livemd)
+
+**Approach:** How you solved it. The puzzle text stays on adventofcode.com.
+
+## Input
+
+Downloaded once with your session cookie and cached outside the repo, in `~/.cache/advent_of_code_inputs`. Only the summary below is saved in this notebook.
+
+```elixir
+input = Aoc.input!(2026, 1)
+Aoc.summary(input)
+```
+
+## Solution
+
+Paste the puzzle's example into `example/0` and its answers into the doctests, replacing `:todo`. Livebook runs the doctests every time this cell is evaluated.
+
+```elixir
+defmodule Day01 do
+  def example do
+    """
+    paste the example from the puzzle here
+    """
+  end
+
+  @doc """
+      iex> Day01.part1(Day01.example())
+      :todo
+  """
+  def part1(input) do
+    input
+    |> parse()
+    |> Enum.to_list()
+  end
+
+  @doc """
+      iex> Day01.part2(Day01.example())
+      :todo
+  """
+  def part2(input) do
+    input
+    |> parse()
+    |> Enum.to_list()
+  end
+
+  defdelegate parse(input), to: __MODULE__.Input
+
+  defmodule Input do
+    def parse(input) when is_binary(input) do
+      input
+      |> String.splitter("\n", trim: true)
+      |> parse()
+    end
+
+    def parse(input) do
+      Stream.map(input, &parse_line/1)
+    end
+
+    def parse_line(line) do
+      line
+      # |> String.split(["-", ","])
+      # |> Enum.map(&String.to_integer/1)
+    end
+  end
+end
+```
+
+### Part 1
+
+<!-- livebook:{"reevaluate_automatically":true} -->
+
+```elixir
+Day01.part1(input)
+```
+
+### Part 2
+
+<!-- livebook:{"reevaluate_automatically":true} -->
+
+```elixir
+Day01.part2(input)
+```
+
+<!-- livebook:{"branch_parent_index":2} -->
+
+## Scratch
+
+This section branches from Solution: it runs in its own process, so experiments here can't clobber `input`, and a slow attempt doesn't block the main sections. Its outputs are saved too, so explore `Day01.example()` rather than the real input. End a pipeline with `dbg()` to see every step.
+
+```elixir
+Day01.example()
+|> Day01.parse()
+|> Enum.to_list()
+|> dbg()
+```
+
+<!-- livebook:{"branch_parent_index":2} -->
+
+## Benchmark
+
+```elixir
+defmodule Benchmarking do
+  # https://github.com/bencheeorg/benchee
+  # Inside a module so Benchee times compiled code, not evaluated closures.
+  def run(input) do
+    Benchee.run(
+      %{
+        "Part 1" => fn -> Day01.part1(input) end,
+        "Part 2" => fn -> Day01.part2(input) end
+      },
+      memory_time: 2,
+      reduction_time: 2
+    )
+
+    :ok
+  end
+end
+
+Benchmarking.run(input)
+```

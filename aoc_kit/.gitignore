@@ -1,0 +1,3 @@
+# Test temp dirs (ExUnit @tmp_dir) and VM crash dumps
+/tmp/
+erl_crash.dump
