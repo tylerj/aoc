@@ -2,6 +2,22 @@
 
 A batteries included starter pack for participating in [Advent of Code](https://www.adventofcode.com) using Elixir!
 
+## Livebook workflow (2026 on)
+
+**Once:** copy the `session` cookie for adventofcode.com from your browser's dev tools into `~/.config/aoc/session` and run `chmod 600 ~/.config/aoc/session`. The cookie expires now and then; when it does, the error tells you to replace it.
+
+**Each day:**
+
+```sh
+bin/new_day 4 "Puzzle Title"     # add a year to work on another year; --no-open to skip opening
+```
+
+This creates `lib/advent_of_code/<year>/day-04.livemd` from the year's template, downloads the input to `~/.cache/advent_of_code_inputs/` (outside the repo), and opens the notebook in Livebook. A new year with no template yet reuses the newest one.
+
+In the notebook, paste the puzzle's example into `example/0` and its answers into the doctests, then solve until the doctests pass. The Part 1 and Part 2 cells run the real input. Use the Scratch section for experiments and `dbg()`.
+
+**Helpers** live in `aoc_kit/` (`Aoc.input!/2`, `Aoc.summary/1`, `Aoc.CharGrid`), which every notebook installs as a path dependency. After editing it, restart the notebook's runtime. Run its tests with `cd aoc_kit && mix test`.
+
 ## Usage
 
 There are 25 modules, 25 tests, and 50 mix tasks.

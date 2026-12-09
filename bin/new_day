@@ -1,13 +1,24 @@
 #!/usr/bin/env bash
-# Create a day's Livebook from that year's template.
+# Create a day's Livebook from the year's template, fetch its input, and open it.
 #
-# Usage: bin/new_day <day> ["Puzzle Title"] [year]
+# Usage: bin/new_day <day> ["Puzzle Title"] [year] [--no-open]
 #   bin/new_day 5 "Cafeteria"          -> lib/advent_of_code/<this year>/day-05.livemd
 #   bin/new_day 5 "Cafeteria" 2025     -> lib/advent_of_code/2025/day-05.livemd
+#
+# A year without its own template uses the newest year's template, with the year
+# swapped. The input is cached by aoc_kit (see aoc_kit/lib/aoc/input.ex); if it
+# can't be fetched yet, the notebook's Input cell fetches it later.
 set -euo pipefail
 
+open_notebook=true
+args=()
+for arg in "$@"; do
+  if [[ $arg == --no-open ]]; then open_notebook=false; else args+=("$arg"); fi
+done
+set -- ${args[@]+"${args[@]}"}
+
 if [[ $# -lt 1 || ! $1 =~ ^[0-9]+$ ]]; then
-  echo "Usage: $0 <day> [\"Puzzle Title\"] [year]" >&2
+  echo "Usage: $0 <day> [\"Puzzle Title\"] [year] [--no-open]" >&2
   exit 1
 fi
 
@@ -21,18 +32,42 @@ dir="$root/lib/advent_of_code/$year"
 template="$dir/template_day-01.livemd"
 out="$dir/day-$dd.livemd"
 
-[[ -f $template ]] || { echo "No template found at $template" >&2; exit 1; }
-[[ -e $out ]] && { echo "Already exists: $out" >&2; exit 1; }
+if [[ ! -f $template ]]; then
+  template=$(ls "$root"/lib/advent_of_code/*/template_day-01.livemd 2>/dev/null | sort | tail -n 1)
+  [[ -n $template ]] || { echo "No template found under lib/advent_of_code" >&2; exit 1; }
+  echo "No $year template; using ${template#"$root"/}"
+fi
+template_year=$(basename "$(dirname "$template")")
+
+[[ -e $out ]] && { echo "Already exists: ${out#"$root"/}" >&2; exit 1; }
+mkdir -p "$dir"
 
 # Escape characters that are special in a sed replacement.
 title_esc=$(printf '%s' "$title" | sed 's/[&|\\]/\\&/g')
 
 sed \
+  -e "s|$template_year|$year|g" \
   -e "s|^# Day X - |# Day $day - |" \
   -e "s|--- Day X: TBD ---|--- Day $day: $title_esc ---|" \
   -e "s|/day/1\([/)]\)|/day/$day\1|g" \
   -e "s|day-01\.livemd|day-$dd.livemd|g" \
   -e "s|Day01|Day$dd|g" \
+  -e "s|Aoc\.input!(\([0-9]*\), 1)|Aoc.input!(\1, $day)|" \
   "$template" > "$out"
 
 echo "Created ${out#"$root"/}"
+
+# Fetch now so an expired cookie or a locked puzzle shows up here, not mid-solve.
+if ! (cd "$root/aoc_kit" && mix aoc.fetch "$year" "$day"); then
+  echo "Input not fetched; the notebook's Input cell will try again." >&2
+fi
+
+$open_notebook || exit 0
+
+if [[ $(uname) == Darwin && ( -d /Applications/Livebook.app || -d ~/Applications/Livebook.app ) ]]; then
+  open -a Livebook "$out"
+elif command -v livebook >/dev/null; then
+  exec livebook server "$out"
+else
+  echo "Open ${out#"$root"/} in Livebook to get started."
+fi
